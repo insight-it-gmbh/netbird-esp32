@@ -7,6 +7,8 @@
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_random.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "mbedtls/base64.h"
 #include "mbedtls/sha256.h"
 #include "nvs.h"
@@ -49,18 +51,31 @@ int nbl_b64_dec(const char *in, uint8_t *out, size_t cap)
 }
 
 /* esp_fill_random() only yields true random numbers while Wi-Fi/Bluetooth runs or an entropy
- * source is enabled (CONFIG_NBL_KEYGEN_ENTROPY_SOURCE, for Ethernet-only boards). */
+ * source is enabled (CONFIG_NBL_KEYGEN_ENTROPY_SOURCE, for Ethernet-only boards).
+ *
+ * The key is regenerated until its base64 public key starts with 'z'. The Go client compares
+ * base64 public keys as strings: the peer with the greater key stays on its own relay and the
+ * other one comes to it. With a 'z' key (the greatest first character) remote peers come to our
+ * single relay connection, whichever relay instance each of them uses. */
 static void keygen(uint8_t priv[NBL_KEY_LEN])
 {
+    uint8_t pub[NBL_KEY_LEN];
+    unsigned tries = 0;
 #if CONFIG_NBL_KEYGEN_ENTROPY_SOURCE
     bootloader_random_enable();
 #endif
-    esp_fill_random(priv, NBL_KEY_LEN);
+    do {
+        esp_fill_random(priv, NBL_KEY_LEN);
+        priv[0] &= 248;
+        priv[31] = (priv[31] & 127) | 64;
+        crypto_scalarmult_base(pub, priv);
+        tries++;
+        vTaskDelay(1); /* let the idle task run */
+    } while ((pub[0] >> 2) != 51); /* base64 index 51 is 'z' */
 #if CONFIG_NBL_KEYGEN_ENTROPY_SOURCE
     bootloader_random_disable();
 #endif
-    priv[0] &= 248;
-    priv[31] = (priv[31] & 127) | 64;
+    ESP_LOGI(TAG, "Generated a key starting with 'z' after %u tries", tries);
 }
 
 int nbl_keys_load_or_create(uint8_t priv[NBL_KEY_LEN], uint8_t pub[NBL_KEY_LEN], int *created)
