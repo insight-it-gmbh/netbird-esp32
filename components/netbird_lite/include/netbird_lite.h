@@ -9,8 +9,9 @@
 // Not included: ICE/STUN/TURN (all traffic goes through the relay), SSH, DNS, routes, Rosenpass,
 // lazy connections, IPv6, SSO login (setup keys only).
 //
-// Relay: one relay connection, to the first rels:// URL that management announces. Remote peers
-// must be connected to the same relay instance; there is no second relay connection.
+// Relay: one relay connection, to the first rels:// URL that management announces. Peers with the
+// official client come to this relay instance because the device's public key starts with 'z'
+// (see docs/PROTOCOL-NOTES.md); two netbird-lite devices must be on the same instance.
 //
 // Version: the device reports NetBird version 0.44.0 with the netbird-lite release as build
 // metadata ("0.44.0+netbird-lite.0.3.0"). Official peers therefore keep a permanent connection

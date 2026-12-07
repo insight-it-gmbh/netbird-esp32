@@ -40,7 +40,7 @@ On an ESP32-C6 over Wi-Fi: 46-50 ms ping and 143-146 kB/s for a 200 KB download 
 ## Limits
 
 - All traffic goes through your NetBird relay: no direct peer-to-peer connections (no ICE, STUN
-  or TURN), TLS relays only, and remote peers must use the same relay server.
+  or TURN), TLS relays only, and two netbird-lite devices must use the same relay instance.
 - IPv4 only. No DNS, routes, exit nodes, SSH or lazy connections. Setup-key login only.
 - Inbound filtering only. Policies with port ranges do not reach the device.
 - At most `CONFIG_NBL_MAX_PEERS` remote peers (default 4, up to 8).

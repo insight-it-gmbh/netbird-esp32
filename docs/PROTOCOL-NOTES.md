@@ -48,8 +48,12 @@ clock, so the control task waits for SNTP before it connects.
 - Without ICE, `payload` is `":"` (empty `ufrag:pwd` credentials). The Go client
   recognises this and uses the relay only.
 - `relayServerAddress` must be the **instance URL from the relay's auth response**.
-  Without it the remote peer never opens a relay path. Remote peers must be connected to
-  the same relay instance; netbird-lite keeps a single relay connection.
+  Without it the remote peer never opens a relay path.
+- netbird-lite keeps a single relay connection, so remote peers have to come to its relay
+  instance. The Go client compares base64 public keys as strings: the peer with the greater
+  key stays on its own relay, the other one connects to it. netbird-lite therefore generates
+  keys until the base64 public key starts with `z` (about 64 tries, once at first start).
+  Two netbird-lite devices on different relay instances still cannot reach each other.
 - Offers can arrive before our relay connection is up. Answer them later, as soon as the
   relay is connected.
 
@@ -238,7 +242,7 @@ reference backend (`CONFIG_NBL_H2_NGHTTP2`).
 ## Open items
 
 1. More testing on real hardware: ESP32-S3, long-term runs, power saving, roaming.
-2. Remote peers on a different relay server (needs a second relay connection).
+2. Two netbird-lite devices on different relay instances (needs a second relay connection).
 3. Port-range rules (need a reported version >= 0.48.0, which also turns on lazy
    connections on remote peers; see the gate table).
 4. Many remote peers: a dynamic peer table, WireGuard peers activated only on demand.

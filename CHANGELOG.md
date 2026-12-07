@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Peers on other relay instances reach the device. New keys are generated until the base64
+  public key starts with `z`, so peers with the official client come to the device's relay
+  (about 64 tries, ~20 s once at first start on an ESP32-C6). A device that already has a key
+  keeps it until `nbl_forget()`.
+
 ## [0.3.0] - 2026-10-14
 
 ### Changed
